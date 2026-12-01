@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mon-vehicule-cache-v3'; // Version du cache incrémentée pour les nouvelles stratégies
+const CACHE_NAME = 'mon-vehicule-cache-v4'; // Version du cache incrémentée pour les nouvelles stratégies
 const urlsToCache = [
     '/',
     '/index.html',
@@ -6,6 +6,8 @@ const urlsToCache = [
     '/detail-vehicule.html',
     '/offline.html', // Ajout de la page hors ligne
     '/config.js',
+    '/vehicule-visuel.js',
+    '/motion.js',
     '/manifest.json',
     'https://cdn.tailwindcss.com',
     'https://i.postimg.cc/FhccT3BF/logo-mon-vehicule.jpg'

@@ -152,7 +152,7 @@
         <div class="max-w-7xl mx-auto px-6">
             <div class="flex justify-between items-center h-16">
                 <a href="index.html" class="flex items-center space-x-3">
-                    <img src="https://i.postimg.cc/FhccT3BF/logo-mon-vehicule.jpg" alt="Logo MON VÉHICULE" class="w-10 h-10 rounded-full object-cover">
+                    <img src="images/logo-mon-vehicule.webp" alt="Logo MON VÉHICULE" class="w-10 h-10 rounded-full object-cover">
                     <span class="hidden sm:inline text-white text-xl font-bold">MON VÉHICULE</span>
                 </a>
                 <div class="flex items-center space-x-4">
@@ -251,6 +251,7 @@
     </footer>
 
     <script src="config.js"></script>
+    <script src="vehicule-visuel.js"></script>
     <script>
         let currentVehicle = null; // Pour stocker les données du véhicule actuel
 
@@ -376,10 +377,12 @@
                         <!-- Galerie d'images -->
                         <div class="space-y-4" id="gallery-container">
                             <div id="main-image-container" class="bg-gray-200 rounded-2xl overflow-hidden shadow-2xl">
-                                <img id="main-image" src="${vehicle.image}" alt="Image principale de ${vehicle.marque} ${vehicle.modele}" class="w-full h-full object-cover transition-all duration-300">
+                                ${mvVehiclePhotos(vehicle).length === 0 ? `<div class="relative h-full">${mvVehicleVisual(vehicle, 'h-full min-h-[300px] pb-16')}
+                                <a href="${mvPhotosRequestLink(vehicle)}" target="_blank" rel="noopener" class="absolute bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-green-500 hover:bg-green-600 text-white font-bold px-5 py-2.5 shadow-xl">Recevoir les photos sur WhatsApp</a></div>` : ''}
+                                <img id="main-image" ${mvVehiclePhotos(vehicle).length === 0 ? 'hidden' : ''} src="${mvVehiclePhotos(vehicle)[0] || vehicle.image}" alt="Image principale de ${vehicle.marque} ${vehicle.modele}" class="w-full h-full object-cover transition-all duration-300">
                             </div>
                             <div id="thumbnail-gallery" class="flex gap-3 overflow-x-auto p-2">
-                                ${vehicle.galerie && vehicle.galerie.length > 0 ? vehicle.galerie.map(imgUrl => `
+                                ${mvVehiclePhotos(vehicle).length > 1 ? mvVehiclePhotos(vehicle).map(imgUrl => `
                                     <img src="${imgUrl}" alt="Miniature" class="w-24 h-24 object-cover rounded-lg cursor-pointer border-2 border-transparent hover:border-yellow-500 transition-all" onclick="changeMainImage('${imgUrl}')">
                                 `).join('') : ""}
                             </div>
@@ -494,7 +497,7 @@
                     card.innerHTML = `
                         <a href="detail-vehicule.html?id=${vehicle.id}" class="block">
                             <div class="relative">
-                                <img src="${vehicle.image}" alt="${vehicle.marque} ${vehicle.modele}" class="w-full h-56 object-cover">
+                                ${mvVehicleVisual(vehicle, 'h-56')}
                                 <div class="absolute top-2 right-2 bg-black/50 text-white text-sm px-3 py-1 rounded-full">${vehicle.kilometrage}</div>
                             </div>
                             <div class="p-6">
