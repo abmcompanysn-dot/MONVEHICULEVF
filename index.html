@@ -3337,6 +3337,17 @@
             if (el) el.scrollIntoView({ behavior: 'smooth' });
         }
 
+        // Un modèle peut être enregistré comme simple nom ("Corolla") : on le
+        // met sous la forme { name, image } et on retire les entrées vides.
+        function normalizeBrands() {
+            Object.values(brandsData).forEach((b) => {
+                b.models = (Array.isArray(b.models) ? b.models : [])
+                    .map((m) => (typeof m === 'string' ? { name: m, image: '' } : m))
+                    .filter((m) => m && m.name);
+            });
+        }
+        normalizeBrands();
+
         // Ouvrir la modale d'une marque
         function openBrandModal(brand) {
             currentBrand = brand;
@@ -3366,9 +3377,9 @@
                             <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27z"/></svg>
                         </button>
                         <div class="h-40 bg-gradient-to-b from-gray-50 to-gray-200 overflow-hidden">
-                            <img src="${model.image}" alt="${brandData.name} ${model.name}" loading="lazy" decoding="async"
-                                 onerror="this.onerror=null;this.src='${brandData.logo || ''}';this.classList.add('p-8')"
-                                 class="w-full h-full object-contain transition-transform duration-300 group-hover:scale-110">
+                            <img src="${model.image || brandData.logo || 'images/logo-mon-vehicule.webp'}" alt="${brandData.name} ${model.name}" loading="lazy" decoding="async"
+                                 onerror="this.onerror=null;this.src='${brandData.logo || 'images/logo-mon-vehicule.webp'}';this.classList.add('p-8')"
+                                 class="w-full h-full object-contain transition-transform duration-300 group-hover:scale-110 ${model.image ? '' : 'p-8 opacity-80'}">
                         </div>
                         ${model.credit ? `<p class="px-3 pt-2 text-[10px] leading-tight text-gray-400">${model.credit}</p>` : ''}
                         <div class="p-4">
@@ -4295,14 +4306,20 @@ Merci !`;
             if (savedBrands) {
                 try {
                     const parsedBrands = JSON.parse(savedBrands);
-                    // Fusionner avec les marques existantes (les nouvelles remplacent les anciennes)
-                    Object.assign(brandsData, parsedBrands);
+                    // Les marques du site priment : une ancienne copie gardée dans ce
+                    // navigateur (modèles sans photo, anciens liens) ne les remplace plus.
+                    // Seules les marques ajoutées ici et absentes du site sont reprises.
+                    Object.keys(parsedBrands || {}).forEach((id) => {
+                        if (!brandsData[id]) brandsData[id] = parsedBrands[id];
+                    });
                     console.log('✅ Marques chargées et fusionnées depuis la sauvegarde locale.');
                 } catch (e) {
                     console.error('❌ Erreur lors du chargement des marques sauvegardées:', e);
                 }
             }
             
+            normalizeBrands();
+
             // Toujours régénérer l'affichage des marques pour s'assurer que les `onclick` sont attachés.
             // C'est la correction clé pour le fichier téléchargé.
             refreshBrandsDisplay();
